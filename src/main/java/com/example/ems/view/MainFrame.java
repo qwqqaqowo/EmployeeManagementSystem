@@ -19,10 +19,8 @@ public class MainFrame extends JFrame {
     private JTable table;
     private DefaultTableModel model;
 
-    // 输入框
+    // 员工输入框
     private JTextField txtName, txtDept, txtSalary, txtPosition, txtPhone, txtEmail;
-    private JTextField txtAttEmpId, txtAttDate, txtAttStatus;
-    private JTextField txtSalaryMonth;
 
     // 控制器
     private EmployeeController employeeController;
@@ -42,23 +40,15 @@ public class MainFrame extends JFrame {
 
         setTitle("企业级员工管理系统");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setSize(900, 650);
+        setSize(950, 680);
         setLocationRelativeTo(null);
     }
 
     private void initUI() {
-        // 创建选项卡面板
         JTabbedPane tabbedPane = new JTabbedPane();
-
-        // 选项卡1：员工管理
         tabbedPane.addTab("员工档案管理", createEmployeePanel());
-
-        // 选项卡2：考勤管理
         tabbedPane.addTab("考勤记录", createAttendancePanel());
-
-        // 选项卡3：薪资管理
         tabbedPane.addTab("薪资核算", createSalaryPanel());
-
         add(tabbedPane);
     }
 
@@ -72,7 +62,7 @@ public class MainFrame extends JFrame {
         ) {
             @Override
             public boolean isCellEditable(int row, int column) {
-                return false; // 表格不可编辑
+                return false;
             }
         };
         table = new JTable(model);
@@ -130,7 +120,7 @@ public class MainFrame extends JFrame {
 
         // ========== 事件绑定 ==========
 
-        // 表格点击事件：选中行时自动填充输入框
+        // 表格点击事件
         table.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -140,9 +130,9 @@ public class MainFrame extends JFrame {
                     txtName.setText((String) model.getValueAt(row, 1));
                     txtDept.setText(String.valueOf(model.getValueAt(row, 7)));
                     txtSalary.setText(String.valueOf(model.getValueAt(row, 9)));
-                    txtPosition.setText((String) model.getValueAt(row, 8));
-                    txtPhone.setText((String) model.getValueAt(row, 4));
-                    txtEmail.setText((String) model.getValueAt(row, 5));
+                    txtPosition.setText(model.getValueAt(row, 8) != null ? (String) model.getValueAt(row, 8) : "");
+                    txtPhone.setText(model.getValueAt(row, 4) != null ? (String) model.getValueAt(row, 4) : "");
+                    txtEmail.setText(model.getValueAt(row, 5) != null ? (String) model.getValueAt(row, 5) : "");
                 }
             }
         });
@@ -150,16 +140,20 @@ public class MainFrame extends JFrame {
         // 添加员工
         btnAdd.addActionListener(e -> {
             try {
+                if (txtName.getText().trim().isEmpty()) {
+                    JOptionPane.showMessageDialog(this, "姓名不能为空！");
+                    return;
+                }
                 Employee emp = new Employee();
-                emp.setEmpName(txtName.getText());
+                emp.setEmpName(txtName.getText().trim());
                 emp.setGender("男");
                 emp.setBirthDate("2000-01-01");
-                emp.setPhone(txtPhone.getText());
-                emp.setEmail(txtEmail.getText());
+                emp.setPhone(txtPhone.getText().trim());
+                emp.setEmail(txtEmail.getText().trim());
                 emp.setHireDate("2025-01-01");
-                emp.setDeptId(Integer.parseInt(txtDept.getText()));
-                emp.setPosition(txtPosition.getText());
-                emp.setBaseSalary(Double.parseDouble(txtSalary.getText()));
+                emp.setDeptId(Integer.parseInt(txtDept.getText().trim()));
+                emp.setPosition(txtPosition.getText().trim());
+                emp.setBaseSalary(Double.parseDouble(txtSalary.getText().trim()));
 
                 int result = employeeController.addEmployee(emp);
                 if (result > 0) {
@@ -167,10 +161,10 @@ public class MainFrame extends JFrame {
                     loadEmployeeData();
                     clearInputs();
                 } else {
-                    JOptionPane.showMessageDialog(this, "添加失败！", "错误", JOptionPane.ERROR_MESSAGE);
+                    JOptionPane.showMessageDialog(this, "添加失败！部门ID可能不存在", "错误", JOptionPane.ERROR_MESSAGE);
                 }
             } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(this, "请输入正确的数字格式！", "输入错误", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "部门ID和工资必须是数字！", "输入错误", JOptionPane.ERROR_MESSAGE);
             }
         });
 
@@ -183,23 +177,25 @@ public class MainFrame extends JFrame {
             try {
                 Employee emp = new Employee();
                 emp.setEmpId(selectedEmpId);
-                emp.setEmpName(txtName.getText());
+                emp.setEmpName(txtName.getText().trim());
                 emp.setGender("男");
                 emp.setBirthDate("2000-01-01");
-                emp.setPhone(txtPhone.getText());
-                emp.setEmail(txtEmail.getText());
+                emp.setPhone(txtPhone.getText().trim());
+                emp.setEmail(txtEmail.getText().trim());
                 emp.setHireDate("2025-01-01");
-                emp.setDeptId(Integer.parseInt(txtDept.getText()));
-                emp.setPosition(txtPosition.getText());
-                emp.setBaseSalary(Double.parseDouble(txtSalary.getText()));
+                emp.setDeptId(Integer.parseInt(txtDept.getText().trim()));
+                emp.setPosition(txtPosition.getText().trim());
+                emp.setBaseSalary(Double.parseDouble(txtSalary.getText().trim()));
 
                 int result = employeeController.updateEmployee(emp);
                 if (result > 0) {
                     JOptionPane.showMessageDialog(this, "修改成功！");
                     loadEmployeeData();
+                } else {
+                    JOptionPane.showMessageDialog(this, "修改失败！部门ID可能不存在", "错误", JOptionPane.ERROR_MESSAGE);
                 }
             } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(this, "请输入正确的数字格式！");
+                JOptionPane.showMessageDialog(this, "部门ID和工资必须是数字！");
             }
         });
 
@@ -229,14 +225,21 @@ public class MainFrame extends JFrame {
                 return;
             }
             try {
-                int newDeptId = Integer.parseInt(txtDept.getText());
+                int newDeptId = Integer.parseInt(txtDept.getText().trim());
                 Employee emp = employeeController.getEmployeeById(selectedEmpId);
                 if (emp != null) {
+                    String oldDeptName = getDeptName(emp.getDeptId());
                     emp.setDeptId(newDeptId);
                     int result = employeeController.updateEmployee(emp);
                     if (result > 0) {
-                        JOptionPane.showMessageDialog(this, "部门调动成功！新部门ID: " + newDeptId);
+                        String newDeptName = getDeptName(newDeptId);
+                        JOptionPane.showMessageDialog(this,
+                                "部门调动成功！\n" +
+                                        "员工: " + emp.getEmpName() + "\n" +
+                                        "原部门: " + oldDeptName + " → 新部门: " + newDeptName);
                         loadEmployeeData();
+                    } else {
+                        JOptionPane.showMessageDialog(this, "调动失败！目标部门ID可能不存在", "错误", JOptionPane.ERROR_MESSAGE);
                     }
                 }
             } catch (NumberFormatException ex) {
@@ -253,6 +256,18 @@ public class MainFrame extends JFrame {
         return mainPanel;
     }
 
+    // 根据部门ID获取部门名称
+    private String getDeptName(int deptId) {
+        switch (deptId) {
+            case 1: return "技术部";
+            case 2: return "市场部";
+            case 3: return "人事部";
+            case 4: return "财务部";
+            case 5: return "运营部";
+            default: return "部门ID:" + deptId;
+        }
+    }
+
     // ==================== 考勤管理面板 ====================
     private JPanel createAttendancePanel() {
         JPanel panel = new JPanel(new BorderLayout());
@@ -262,11 +277,20 @@ public class MainFrame extends JFrame {
         inputPanel.setBorder(BorderFactory.createTitledBorder("考勤录入"));
 
         inputPanel.add(new JLabel("员工ID:"));
-        txtAttEmpId = new JTextField(5);
+        JTextField txtAttEmpId = new JTextField(5);
         inputPanel.add(txtAttEmpId);
 
+        // 显示员工姓名
+        JLabel lblAttEmpName = new JLabel("");
+        lblAttEmpName.setFont(new Font("微软雅黑", Font.BOLD, 14));
+        lblAttEmpName.setForeground(Color.BLUE);
+        inputPanel.add(lblAttEmpName);
+
+        JButton btnCheckEmp = new JButton("查询");
+        inputPanel.add(btnCheckEmp);
+
         inputPanel.add(new JLabel("日期(YYYY-MM-DD):"));
-        txtAttDate = new JTextField(10);
+        JTextField txtAttDate = new JTextField(10);
         inputPanel.add(txtAttDate);
 
         inputPanel.add(new JLabel("状态:"));
@@ -280,40 +304,113 @@ public class MainFrame extends JFrame {
 
         // 表格
         DefaultTableModel attModel = new DefaultTableModel(
-                new String[]{"考勤ID", "员工ID", "日期", "状态"}, 0
-        );
+                new String[]{"考勤ID", "员工ID", "姓名", "日期", "状态"}, 0
+        ) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
         JTable attTable = new JTable(attModel);
         panel.add(new JScrollPane(attTable), BorderLayout.CENTER);
 
-        // 添加考勤
-        btnAddAtt.addActionListener(e -> {
-            try {
-                Attendance att = new Attendance();
-                att.setEmpId(Integer.parseInt(txtAttEmpId.getText()));
-                att.setAttendDate(txtAttDate.getText());
-                att.setStatus((String) cmbStatus.getSelectedItem());
+        // 查询区
+        JPanel queryPanel = new JPanel(new FlowLayout());
+        queryPanel.add(new JLabel("查询月份(YYYY-MM):"));
+        JTextField txtQueryMonth = new JTextField(7);
+        queryPanel.add(txtQueryMonth);
+        JButton btnQueryAtt = new JButton("查询考勤");
+        queryPanel.add(btnQueryAtt);
+        JButton btnRefreshAtt = new JButton("显示全部");
+        queryPanel.add(btnRefreshAtt);
+        panel.add(queryPanel, BorderLayout.SOUTH);
 
-                int result = attendanceController.addAttendance(att);
-                if (result > 0) {
-                    JOptionPane.showMessageDialog(this, "考勤记录添加成功！");
-                    // 刷新当月考勤
-                    String month = txtAttDate.getText().substring(0, 7);
-                    loadAttendanceData(attModel, month);
-                }
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(this, "请输入正确的员工ID！");
+        // ========== 事件 ==========
+
+        // 输入员工ID后按回车或失去焦点自动查姓名
+        txtAttEmpId.addActionListener(e -> updateEmpNameLabel(txtAttEmpId, lblAttEmpName));
+        txtAttEmpId.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusLost(FocusEvent e) {
+                updateEmpNameLabel(txtAttEmpId, lblAttEmpName);
             }
         });
 
         // 查询按钮
-        JButton btnQueryAtt = new JButton("查询当月考勤");
-        inputPanel.add(btnQueryAtt);
+        btnCheckEmp.addActionListener(e -> updateEmpNameLabel(txtAttEmpId, lblAttEmpName));
+
+        // 添加考勤
+        btnAddAtt.addActionListener(e -> {
+            try {
+                String empIdStr = txtAttEmpId.getText().trim();
+                String dateStr = txtAttDate.getText().trim();
+
+                if (empIdStr.isEmpty() || dateStr.isEmpty()) {
+                    JOptionPane.showMessageDialog(this, "员工ID和日期不能为空！");
+                    return;
+                }
+
+                int empId = Integer.parseInt(empIdStr);
+                Employee emp = employeeController.getEmployeeById(empId);
+                if (emp == null) {
+                    JOptionPane.showMessageDialog(this, "员工ID不存在！", "错误", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
+                Attendance att = new Attendance();
+                att.setEmpId(empId);
+                att.setAttendDate(dateStr);
+                att.setStatus((String) cmbStatus.getSelectedItem());
+
+                int result = attendanceController.addAttendance(att);
+                if (result > 0) {
+                    JOptionPane.showMessageDialog(this,
+                            "考勤添加成功！\n" +
+                                    "员工: " + emp.getEmpName() + "\n" +
+                                    "日期: " + dateStr + "\n" +
+                                    "状态: " + cmbStatus.getSelectedItem());
+                    loadAttendanceData(attModel, "");
+                } else {
+                    JOptionPane.showMessageDialog(this, "添加失败！", "错误", JOptionPane.ERROR_MESSAGE);
+                }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "请输入正确的员工ID（数字）！");
+            }
+        });
+
+        // 查询考勤
         btnQueryAtt.addActionListener(e -> {
-            String month = txtAttDate.getText().substring(0, 7);
+            String month = txtQueryMonth.getText().trim();
             loadAttendanceData(attModel, month);
         });
 
+        // 显示全部
+        btnRefreshAtt.addActionListener(e -> loadAttendanceData(attModel, ""));
+
         return panel;
+    }
+
+    // 根据员工ID查询并显示姓名
+    private void updateEmpNameLabel(JTextField txtEmpId, JLabel lblName) {
+        try {
+            String text = txtEmpId.getText().trim();
+            if (text.isEmpty()) {
+                lblName.setText("");
+                return;
+            }
+            int empId = Integer.parseInt(text);
+            Employee emp = employeeController.getEmployeeById(empId);
+            if (emp != null) {
+                lblName.setText("👤 " + emp.getEmpName());
+                lblName.setForeground(new Color(0, 128, 0));
+            } else {
+                lblName.setText("❌ 员工不存在");
+                lblName.setForeground(Color.RED);
+            }
+        } catch (NumberFormatException ex) {
+            lblName.setText("⚠️ 请输入数字");
+            lblName.setForeground(Color.ORANGE);
+        }
     }
 
     // ==================== 薪资管理面板 ====================
@@ -325,23 +422,35 @@ public class MainFrame extends JFrame {
         topPanel.setBorder(BorderFactory.createTitledBorder("薪资核算"));
 
         topPanel.add(new JLabel("核算月份(YYYY-MM):"));
-        txtSalaryMonth = new JTextField(7);
+        JTextField txtSalaryMonth = new JTextField(7);
         topPanel.add(txtSalaryMonth);
 
         JButton btnCalculate = new JButton("自动核算薪资");
         JButton btnQuerySalary = new JButton("查询薪资");
+        JButton btnShowAll = new JButton("显示全部");
 
         topPanel.add(btnCalculate);
         topPanel.add(btnQuerySalary);
+        topPanel.add(btnShowAll);
 
         panel.add(topPanel, BorderLayout.NORTH);
 
         // 表格
         DefaultTableModel salaryModel = new DefaultTableModel(
-                new String[]{"薪资ID", "员工ID", "月份", "基本工资", "缺勤扣款", "实发工资"}, 0
-        );
+                new String[]{"薪资ID", "员工ID", "姓名", "月份", "基本工资", "缺勤扣款", "实发工资"}, 0
+        ) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
         JTable salaryTable = new JTable(salaryModel);
         panel.add(new JScrollPane(salaryTable), BorderLayout.CENTER);
+
+        // 状态栏
+        JLabel lblStatus = new JLabel("就绪");
+        lblStatus.setBorder(BorderFactory.createEmptyBorder(3, 10, 3, 10));
+        panel.add(lblStatus, BorderLayout.SOUTH);
 
         // 核算薪资
         btnCalculate.addActionListener(e -> {
@@ -351,11 +460,17 @@ public class MainFrame extends JFrame {
                 return;
             }
             int confirm = JOptionPane.showConfirmDialog(this,
-                    "确定要核算" + month + "的薪资吗？\n（缺勤每次扣100元）",
+                    "确定要核算 " + month + " 的薪资吗？\n\n" +
+                            "计算规则：\n" +
+                            "• 基本工资来自员工档案\n" +
+                            "• 缺勤扣款 = 缺勤次数 × 100元\n" +
+                            "• 实发工资 = 基本工资 - 缺勤扣款",
                     "确认核算", JOptionPane.YES_NO_OPTION);
             if (confirm == JOptionPane.YES_OPTION) {
+                lblStatus.setText("正在核算...");
                 int result = salaryController.calculateMonthlySalary(month);
-                JOptionPane.showMessageDialog(this, "薪资核算完成！共处理" + result + "条记录");
+                lblStatus.setText("核算完成！共处理 " + result + " 条记录");
+                JOptionPane.showMessageDialog(this, "薪资核算完成！\n共处理 " + result + " 条记录");
                 loadSalaryData(salaryModel, month);
             }
         });
@@ -365,7 +480,14 @@ public class MainFrame extends JFrame {
             String month = txtSalaryMonth.getText().trim();
             if (!month.isEmpty()) {
                 loadSalaryData(salaryModel, month);
+                lblStatus.setText("显示 " + month + " 的薪资记录");
             }
+        });
+
+        // 显示全部
+        btnShowAll.addActionListener(e -> {
+            loadSalaryData(salaryModel, null);
+            lblStatus.setText("显示全部薪资记录");
         });
 
         return panel;
@@ -394,11 +516,25 @@ public class MainFrame extends JFrame {
 
     private void loadAttendanceData(DefaultTableModel attModel, String month) {
         attModel.setRowCount(0);
-        List<Attendance> list = attendanceController.getAttendanceByMonth(month);
+        List<Attendance> list;
+
+        if (month == null || month.isEmpty()) {
+            list = attendanceController.getAttendanceByMonth("");
+        } else {
+            list = attendanceController.getAttendanceByMonth(month);
+        }
+
         for (Attendance a : list) {
+            String empName = "";
+            Employee emp = employeeController.getEmployeeById(a.getEmpId());
+            if (emp != null) {
+                empName = emp.getEmpName();
+            }
+
             attModel.addRow(new Object[]{
                     a.getAttendId(),
                     a.getEmpId(),
+                    empName,
                     a.getAttendDate(),
                     a.getStatus()
             });
@@ -407,11 +543,25 @@ public class MainFrame extends JFrame {
 
     private void loadSalaryData(DefaultTableModel salaryModel, String month) {
         salaryModel.setRowCount(0);
-        List<Salary> list = salaryController.getSalaryByMonth(month);
+        List<Salary> list;
+
+        if (month == null || month.isEmpty()) {
+            list = salaryController.getSalaryByMonth("");
+        } else {
+            list = salaryController.getSalaryByMonth(month);
+        }
+
         for (Salary s : list) {
+            String empName = "";
+            Employee emp = employeeController.getEmployeeById(s.getEmpId());
+            if (emp != null) {
+                empName = emp.getEmpName();
+            }
+
             salaryModel.addRow(new Object[]{
                     s.getSalaryId(),
                     s.getEmpId(),
+                    empName,
                     s.getSalaryMonth(),
                     s.getBaseSalary(),
                     s.getAbsenceDeduction(),
@@ -432,7 +582,6 @@ public class MainFrame extends JFrame {
 
     // ==================== 主入口 ====================
     public static void main(String[] args) {
-        // 设置观感
         try {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
         } catch (Exception e) {

@@ -62,10 +62,19 @@ public class SalaryDao {
      */
     public List<Salary> findByMonth(String month) {
         List<Salary> list = new ArrayList<>();
-        String sql = "SELECT * FROM salaries WHERE salary_month = ?";
+        String sql;
+
+        if (month == null || month.isEmpty()) {
+            sql = "SELECT * FROM salaries ORDER BY salary_month DESC";
+        } else {
+            sql = "SELECT * FROM salaries WHERE salary_month = ?";
+        }
+
         try (Connection conn = DruidUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, month);
+            if (month != null && !month.isEmpty()) {
+                ps.setString(1, month);
+            }
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     list.add(mapSalary(rs));
@@ -76,7 +85,6 @@ public class SalaryDao {
         }
         return list;
     }
-
     /**
      * 查询某员工所有薪资记录
      */

@@ -52,10 +52,21 @@ public class AttendanceDao {
     /** 查询某月全部考勤记录 */
     public List<Attendance> findByMonth(String month) {
         List<Attendance> list = new ArrayList<>();
-        String sql = "SELECT * FROM attendance WHERE attend_date LIKE ?";
+        String sql;
+
+        if (month == null || month.isEmpty()) {
+            // 查询全部
+            sql = "SELECT * FROM attendance ORDER BY attend_date DESC";
+        } else {
+            // 按月份查询
+            sql = "SELECT * FROM attendance WHERE attend_date LIKE ? ORDER BY attend_date DESC";
+        }
+
         try (Connection conn = DruidUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, month + "%");
+            if (month != null && !month.isEmpty()) {
+                ps.setString(1, month + "%");
+            }
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     list.add(mapAttendance(rs));
