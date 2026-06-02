@@ -404,11 +404,11 @@ public class MainFrame extends JFrame {
                 lblName.setText("👤 " + emp.getEmpName());
                 lblName.setForeground(new Color(0, 128, 0));
             } else {
-                lblName.setText("❌ 员工不存在");
+                lblName.setText(" 员工不存在");
                 lblName.setForeground(Color.RED);
             }
         } catch (NumberFormatException ex) {
-            lblName.setText("⚠️ 请输入数字");
+            lblName.setText(" 请输入数字");
             lblName.setForeground(Color.ORANGE);
         }
     }
